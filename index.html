@@ -34,6 +34,19 @@ nav button span{display:block;font-size:21px}nav button.on{color:var(--p);font-w
 :root[data-theme=dark] .warn{background:#5c4a12;color:#ffe9a0}
 .tip{background:linear-gradient(135deg,#e6fcf5,#fff9db);color:#2b4a35;border-radius:14px;padding:10px;font-size:13px;margin-bottom:12px}
 .empty{text-align:center;color:var(--mut);padding:14px}.hid{display:none}
+@media(min-width:900px){
+body{max-width:none;margin:0;padding:0 24px 30px 224px}
+header{margin-right:-24px;padding:22px 28px 64px}
+header h1{font-size:24px}.mon{max-width:360px}
+nav{top:0;bottom:0;left:0;right:auto;width:200px;max-width:none;margin:0;flex-direction:column;justify-content:flex-start;gap:4px;padding:22px 10px 10px;border-radius:0 24px 24px 0;box-shadow:4px 0 16px #0002}
+nav::before{content:"🌱 Kas Tani";font-weight:800;font-size:19px;color:var(--p);padding:4px 14px 20px}
+nav button{display:flex;align-items:center;gap:12px;text-align:left;font-size:15px;padding:12px 14px;flex:none}
+nav button span{display:inline;font-size:20px}
+main{max-width:1180px;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 16px;align-items:start;padding:0 4px}
+main>.grid,main>.tip,main>.warn{grid-column:1/-1}
+main>.grid{grid-template-columns:repeat(4,1fr)}
+.card{margin-bottom:16px}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head><body>
