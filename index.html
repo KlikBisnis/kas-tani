@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kas Tani</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);--bg:#f3faee;--card:#fff;--tx:#25352a;--mut:#74877a;--line:#e1eedc;--p:#2fb344;--p2:#94d82d;--o:#f59f00;--r:#fa5252;--b:#339af0}
+:root[data-theme=dark]{--bg:#18241c;--card:#233328;--tx:#eaf6e8;--mut:#a3b9a8;--line:#35493a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#18241c;--card:#233328;--tx:#eaf6e8;--mut:#a3b9a8;--line:#35493a}}
+*{box-sizing:border-box}html{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--p);z-index:10}
+header{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:18px 16px 56px;border-radius:0 0 28px 28px}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.92;font-size:13px}
+.mon{display:flex;align-items:center;gap:8px;margin-top:10px}.mon button{background:#ffffff40;border:0;color:#fff;width:34px;height:34px;border-radius:50%;font-size:18px}.mon b{flex:1;text-align:center}
+main{padding:0 14px;margin-top:-40px}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px #2fb3441f}
+.card h3{margin:0 0 8px;font-size:15px}.big{font-size:28px;font-weight:800}
+.row{display:flex;gap:8px;align-items:center}.sp{justify-content:space-between}.grow{flex:1}
+.mut{color:var(--mut);font-size:12.5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{border-radius:14px;padding:10px;color:#fff;font-weight:700}.stat small{display:block;font-weight:500;opacity:.92}
+input,select{width:100%;padding:11px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;margin-bottom:8px}
+input:focus,select:focus{outline:0;border-color:var(--p)}
+label{font-size:12.5px;color:var(--mut);display:block;margin:0 0 3px}
+.btn{border:0;border-radius:12px;padding:11px 14px;color:#fff;background:linear-gradient(135deg,var(--p),#51cf66);font:inherit;font-weight:700}
+.btn.o{background:linear-gradient(135deg,var(--o),#ffa94d)}.btn.b{background:linear-gradient(135deg,var(--b),#9775fa)}.btn.s{padding:5px 10px;font-size:13px}
+.x{background:none;border:0;color:var(--r);font-size:18px}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:auto;display:flex;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -4px 16px #0002;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:6px 0;font:inherit;font-size:11px;border-radius:12px}
+nav button span{display:block;font-size:21px}nav button.on{color:var(--p);font-weight:700;background:#2fb34418}
+.item{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}.item:last-child{border:0}
+.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+.tag{font-size:11px;padding:2px 8px;border-radius:10px;color:#fff;font-weight:700;border:0}
+.warn{background:#fff3bf;color:#7a5b00;border-radius:12px;padding:8px 10px;margin-bottom:10px;font-size:13px}
+:root[data-theme=dark] .warn{background:#5c4a12;color:#ffe9a0}
+.tip{background:linear-gradient(135deg,#e6fcf5,#fff9db);color:#2b4a35;border-radius:14px;padding:10px;font-size:13px;margin-bottom:12px}
+.empty{text-align:center;color:var(--mut);padding:14px}.hid{display:none}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head><body>
+<header><h1>🌱 Kas Tani</h1><p>Catatan keuangan usaha bayam, caisim, dan mentok</p>
+<div class="mon"><button onclick="mv(-1)">‹</button><b id="ml"></b><button onclick="mv(1)">›</button></div></header>
+<main id="v"></main><nav id="nav"></nav>
+<script>
+const K=[["bayam","Bayam","🥬","#2fb344","ikat"],["caisim","Caisim","🥗","#74b816","ikat"],["mentok","Mentok","🦆","#f59f00","ekor"]];
+const EC=["Benih","Media tanam (tanah, sekam, kompos)","Pupuk","Pestisida/obat tanaman","Polybag/pot/tray","Air & listrik","Bibit mentok (DOD/anakan)","Pakan mentok","Vitamin & obat ternak","Kandang & peralatan","Upah karyawan/pekerja harian","Upah anggota tim sendiri","Transport","Kemasan (tali, plastik)","Sewa lahan","Perbaikan alat","Penyusutan alat (bagi per bulan)","Kerugian (gagal panen/busuk/mati)"];
+const MN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const D={sale:[],exp:[],mut:[],modal:0};let S=D,tab="home",now=new Date();
+const p2=n=>String(n).padStart(2,"0"),td=()=>now.getFullYear()+"-"+p2(now.getMonth()+1)+"-"+p2(now.getDate());
+let ym=td().slice(0,7);
+try{const r=localStorage.getItem("kastani");if(r)S=Object.assign({},D,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("kastani",JSON.stringify(S))}catch(e){}};
+const R=n=>"Rp"+Math.round(n||0).toLocaleString("id-ID"),$=s=>document.querySelector(s),sum=a=>a.reduce((x,y)=>x+y,0),id=()=>Date.now()+Math.floor(Math.random()*999);
+const num=s=>Math.max(0,parseFloat($(s).value)||0),kk=n=>K.find(k=>k[0]==n)||[n,n,"🌾","#868e96","satuan"];
+const ms=()=>S.sale.filter(x=>x.d.startsWith(ym)),me=()=>S.exp.filter(x=>x.d.startsWith(ym)),tot=x=>x.q*x.p;
+const lbl=()=>MN[+ym.slice(5)-1]+" "+ym.slice(0,4);
+function mv(d){let[y,m]=ym.split("-").map(Number);m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}ym=y+"-"+p2(m);draw()}
+const stok=()=>{const ma=sum(S.mut.filter(x=>x.t=="masuk").map(x=>x.n)),mt=sum(S.mut.filter(x=>x.t=="mati").map(x=>x.n)),jl=sum(S.sale.filter(x=>x.k=="mentok").map(x=>x.q));return{ma,mt,jl,sisa:ma-mt-jl}};
+const opts=(a,sel)=>a.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");
+const tg=(i)=>`document.getElementById('${i}').classList.toggle('hid',this.value!='_')`;
+function jump(d){if(!d.startsWith(ym))ym=d.slice(0,7)}
+function del(k,i){S[k]=S[k].filter(x=>x.id!=i);save();draw()}
+function home(){
+ const sa=ms(),ex=me(),T=sum(sa.map(tot)),E=sum(ex.map(x=>x.a)),L=T-E,pi=sum(S.sale.filter(x=>!x.paid).map(tot)),st=stok();
+ let h=`<div class="card"><div class="mut">Laba bersih ${lbl()}</div><div class="big" style="color:${L<0?'var(--r)':'var(--p)'}">${R(L)}</div><div class="mut">Penjualan dikurangi semua biaya bulan ini</div></div>
+ <div class="grid"><div class="stat" style="background:linear-gradient(135deg,#2fb344,#94d82d)"><small>Penjualan</small>${R(T)}</div>
+ <div class="stat" style="background:linear-gradient(135deg,#fa5252,#ffa94d)"><small>Biaya</small>${R(E)}</div>
+ <div class="stat" style="background:linear-gradient(135deg,#339af0,#9775fa)"><small>Piutang (belum dibayar)</small>${R(pi)}</div>
+ <div class="stat" style="background:linear-gradient(135deg,#f59f00,#ff922b)"><small>Stok mentok</small>${st.sisa} ekor</div></div>`;
+ if(!sa.length&&!ex.length)h+=`<div class="tip">👋 Mulai dari tab <b>Jual</b> untuk mencatat penjualan dan <b>Biaya</b> untuk mencatat pengeluaran.</div>`;
+ if(E>T&&E>0)h+=`<div class="warn">⚠️ Biaya bulan ini lebih besar dari penjualan.</div>`;
+ if(pi)h+=`<div class="warn">🔔 Ada piutang ${R(pi)}. Cek di tab Laporan lalu tagih pembelinya.</div>`;
+ h+=`<div class="card"><h3>Penjualan per komoditas</h3>`;
+ const ks=[...new Set([...K.map(k=>k[0]),...sa.map(x=>x.k)])].map(n=>[n,sum(sa.filter(x=>x.k==n).map(tot)),sum(sa.filter(x=>x.k==n).map(x=>x.q))]).filter(x=>x[1]);
+ h+=ks.length?ks.map(([n,v,q])=>{const k=kk(n);return`<div class="item"><div class="ico" style="background:${k[3]}26">${k[2]}</div><div class="grow"><b>${k[1]}</b><div class="mut">${q} ${k[4]}</div></div><b>${R(v)}</b></div>`}).join(""):'<div class="empty">Belum ada penjualan bulan ini 🌱</div>';
+ return h+`</div><div class="tip">💡 Catat setiap hari. Biaya kecil seperti tali, bensin, dan plastik sering lupa padahal kalau dijumlah lumayan besar.</div>`}
+function jual(){
+ let h=`<div class="card"><h3>💰 Catat penjualan</h3><label>Hasil apa yang dijual?</label><select id="sk" onchange="${tg('sj')}">${opts(K)}<option value="_">➕ Lainnya (isi sendiri)</option></select>
+ <div id="sj" class="hid"><input id="sjn" placeholder="Jenis pemasukan, mis. Telur mentok / kotoran"><input id="sju" placeholder="Satuan, mis. butir / karung"></div>
+ <div class="row"><div class="grow"><label>Jumlah (ikat/ekor)</label><input id="sq" type="number" inputmode="decimal" placeholder="0"></div><div class="grow"><label>Harga per satuan (Rp)</label><input id="sp" type="number" inputmode="numeric" placeholder="0"></div></div>
+ <div class="row"><div class="grow"><label>Tanggal</label><input id="sd" type="date" value="${td()}"></div><div class="grow"><label>Status</label><select id="ss"><option value="1">Lunas</option><option value="0">Belum bayar</option></select></div></div>
+ <label>Nama pembeli</label><input id="sb" placeholder="Mis. Bu Ani / Warung Makan Sari">
+ <button class="btn" style="width:100%" onclick="addS()">Simpan penjualan</button></div><div class="card"><h3>Penjualan ${lbl()}</h3>`;
+ const l=ms().sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
+ return h+(l.length?l.map(x=>{const k=kk(x.k);return`<div class="item"><div class="ico" style="background:${k[3]}26">${k[2]}</div><div class="grow"><b>${k[1]}</b> <span class="mut">${x.q} ${x.u||k[4]} x ${R(x.p)}</span><div class="mut">${x.d.slice(8)}/${x.d.slice(5,7)} · ${x.b||"-"}</div></div><div style="text-align:right"><b>${R(tot(x))}</b><div><button class="tag" style="background:${x.paid?'#2fb344':'#fa5252'}" onclick="pay(${x.id})">${x.paid?'Lunas':'Belum bayar'}</button></div></div><button class="x" onclick="del('sale',${x.id})">✕</button></div>`}).join(""):'<div class="empty">Belum ada penjualan</div>')+`</div>`}
+function addS(){let k=$("#sk").value,u="";if(k=="_"){k=$("#sjn").value.trim();u=$("#sju").value.trim();if(!k)return $("#sjn").focus()}
+ const q=num("#sq"),p=num("#sp");if(!q||!p)return alert("Isi jumlah dan harga dulu ya.");const d=$("#sd").value||td();
+ S.sale.push({id:id(),d,k,q,p,u,b:$("#sb").value.trim(),paid:$("#ss").value=="1"});jump(d);save();draw()}
+function pay(i){const x=S.sale.find(x=>x.id==i);x.paid=!x.paid;save();draw()}
+function biaya(){
+ const U=[...K.map(k=>[k[0],k[1]]),["umum","Umum (semua usaha)"]];
+ let h=`<div class="tip">🧮 Beli alat mahal (mis. kandang, pompa)? Catat sebagian saja tiap bulan sebagai <b>Penyusutan alat</b>, jangan sekaligus.</div>
+ <div class="card"><h3>🧾 Catat pengeluaran</h3><label>Jenis pengeluaran</label><select id="ec" onchange="${tg('ej')}">${EC.map(c=>`<option>${c}</option>`).join("")}<option value="_">➕ Lainnya (isi sendiri)</option></select>
+ <input id="ej" class="hid" placeholder="Tulis jenis pengeluarannya">
+ <label>Untuk usaha apa?</label><select id="eu">${opts(U)}</select>
+ <div class="row"><div class="grow"><label>Jumlah (Rp)</label><input id="ea" type="number" inputmode="numeric" placeholder="0"></div><div class="grow"><label>Tanggal</label><input id="ed" type="date" value="${td()}"></div></div>
+ <label>Catatan (opsional)</label><input id="en" placeholder="Mis. beli di toko tani">
+ <button class="btn o" style="width:100%" onclick="addE()">Simpan pengeluaran</button></div><div class="card"><h3>Pengeluaran ${lbl()}</h3>`;
+ const l=me().sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
+ return h+(l.length?l.map(x=>`<div class="item"><div class="ico" style="background:#fa525226">🧾</div><div class="grow"><b>${x.c}</b><div class="mut">${x.d.slice(8)}/${x.d.slice(5,7)} · ${x.u=="umum"?"Umum":kk(x.u)[1]} ${x.n?"· "+x.n:""}</div></div><b>${R(x.a)}</b><button class="x" onclick="del('exp',${x.id})">✕</button></div>`).join(""):'<div class="empty">Belum ada pengeluaran</div>')+`</div>`}
+function addE(){let c=$("#ec").value;if(c=="_"){c=$("#ej").value.trim();if(!c)return $("#ej").focus()}
+ const a=num("#ea");if(!a)return alert("Isi jumlahnya dulu ya.");const d=$("#ed").value||td();
+ S.exp.push({id:id(),d,c,u:$("#eu").value,a,n:$("#en").value.trim()});jump(d);save();draw()}
+function mentok(){const s=stok(),rate=s.ma?Math.round(s.mt/s.ma*100):0;
+ const eb=sum(S.exp.filter(x=>x.u=="mentok").map(x=>x.a)),hid=s.ma-s.mt;
+ let h=`<div class="grid"><div class="stat" style="background:linear-gradient(135deg,#f59f00,#ffa94d)"><small>Stok sekarang</small>${s.sisa} ekor</div><div class="stat" style="background:linear-gradient(135deg,#fa5252,#ff8787)"><small>Kematian</small>${s.mt} ekor (${rate}%)</div>
+ <div class="stat" style="background:linear-gradient(135deg,#2fb344,#74b816)"><small>Sudah terjual</small>${s.jl} ekor</div><div class="stat" style="background:linear-gradient(135deg,#339af0,#9775fa)"><small>Modal per ekor hidup</small>${hid>0?R(eb/hid):"-"}</div></div>
+ <div class="card"><h3>🦆 Catat mutasi mentok</h3><label>Kejadian</label><select id="mt"><option value="masuk">Bibit/anakan masuk</option><option value="mati">Mentok mati</option></select>
+ <div class="row"><div class="grow"><label>Jumlah (ekor)</label><input id="mn" type="number" inputmode="numeric" placeholder="0"></div><div class="grow"><label>Tanggal</label><input id="md" type="date" value="${td()}"></div></div>
+ <input id="mc" placeholder="Catatan (mis. sakit, kena angin)"><button class="btn o" style="width:100%" onclick="addM()">Simpan</button>
+ <div class="mut" style="margin-top:6px">Penjualan mentok otomatis mengurangi stok. Modal per ekor dihitung dari semua biaya yang ditandai untuk Mentok.</div></div><div class="card"><h3>Riwayat</h3>`;
+ const l=S.mut.slice().sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
+ return h+(l.length?l.map(x=>`<div class="item"><div class="ico" style="background:#f59f0026">${x.t=="masuk"?"🐣":"💀"}</div><div class="grow"><b>${x.t=="masuk"?"Masuk":"Mati"} ${x.n} ekor</b><div class="mut">${x.d} ${x.c||""}</div></div><button class="x" onclick="del('mut',${x.id})">✕</button></div>`).join(""):'<div class="empty">Belum ada catatan</div>')+`</div>`}
+function addM(){const n=num("#mn");if(!n)return;S.mut.push({id:id(),t:$("#mt").value,n,d:$("#md").value||td(),c:$("#mc").value.trim()});save();draw()}
+function calc(){const sa=ms(),ex=me(),T=sum(sa.map(tot)),E=sum(ex.map(x=>x.a)),end=ym+"-31";
+ const names=[...new Set([...K.map(k=>k[0]),...sa.map(x=>x.k)])];
+ const per=names.map(n=>{const s=sa.filter(x=>x.k==n),q=sum(s.map(x=>x.q)),pj=sum(s.map(tot)),b=sum(ex.filter(x=>x.u==n).map(x=>x.a));return{n,k:kk(n),q,pj,b,l:pj-b}}).filter(x=>x.pj||x.b);
+ const umum=sum(ex.filter(x=>x.u=="umum").map(x=>x.a)),cat={};ex.forEach(x=>cat[x.c]=(cat[x.c]||0)+x.a);
+ const masuk=sum(sa.filter(x=>x.paid).map(tot)),kin=S.modal+sum(S.sale.filter(x=>x.paid&&x.d<=end).map(tot))-sum(S.exp.filter(x=>x.d<=end).map(x=>x.a));
+ return{sa,ex,T,E,per,umum,cat,masuk,kin}}
+function yr(){const y=ym.slice(0,4),sa=S.sale.filter(x=>x.d.startsWith(y)),ex=S.exp.filter(x=>x.d.startsWith(y)),
+mo=MN.map((n,i)=>{const m=y+"-"+p2(i+1),pj=sum(sa.filter(x=>x.d.startsWith(m)).map(tot)),b=sum(ex.filter(x=>x.d.startsWith(m)).map(x=>x.a));return{n,pj,b,l:pj-b}}),
+T=sum(sa.map(tot)),E=sum(ex.map(x=>x.a)),names=[...new Set([...K.map(k=>k[0]),...sa.map(x=>x.k)])],
+per=names.map(n=>{const s=sa.filter(x=>x.k==n),q=sum(s.map(x=>x.q)),pj=sum(s.map(tot)),b=sum(ex.filter(x=>x.u==n).map(x=>x.a));return{n,k:kk(n),q,pj,b,l:pj-b}}).filter(x=>x.pj||x.b),
+umum=sum(ex.filter(x=>x.u=="umum").map(x=>x.a)),cat={};ex.forEach(x=>cat[x.c]=(cat[x.c]||0)+x.a);
+return{y,sa,ex,mo,T,E,per,umum,cat}}
+function yearCard(){const c=yr(),mx=Math.max(1,...c.mo.map(x=>Math.max(x.pj,x.b)));
+return`<div class="card"><h3>📅 Laporan tahunan ${c.y}</h3><div class="item"><div class="grow">Total penjualan</div><b style="color:var(--p)">${R(c.T)}</b></div><div class="item"><div class="grow">Total biaya</div><b style="color:var(--r)">${R(c.E)}</b></div><div class="item"><div class="grow"><b>Laba bersih setahun</b></div><b>${R(c.T-c.E)}</b></div>
+<div class="row" style="align-items:flex-end;height:104px;gap:3px;margin-top:10px">${c.mo.map(x=>`<div class="grow" style="text-align:center"><div class="row" style="align-items:flex-end;justify-content:center;gap:1px;height:84px"><i style="width:45%;height:${Math.round(x.pj/mx*84)}px;min-height:2px;background:var(--p);border-radius:4px 4px 0 0"></i><i style="width:45%;height:${Math.round(x.b/mx*84)}px;min-height:2px;background:var(--r);border-radius:4px 4px 0 0"></i></div><div class="mut" style="font-size:9px">${x.n.slice(0,3)}</div></div>`).join("")}</div><div class="mut">Hijau = penjualan, merah = biaya.</div>
+<h3 style="margin-top:12px">Laba per bulan</h3>${c.mo.filter(x=>x.pj||x.b).map(x=>`<div class="item"><div class="grow">${x.n}<div class="mut">Jual ${R(x.pj)} · Biaya ${R(x.b)}</div></div><b style="color:${x.l<0?'var(--r)':'var(--p)'}">${R(x.l)}</b></div>`).join("")||'<div class="empty">Belum ada data tahun ini</div>'}
+<h3 style="margin-top:12px">Per komoditas setahun</h3>${c.per.map(x=>`<div class="item"><div class="ico" style="background:${x.k[3]}26">${x.k[2]}</div><div class="grow"><b>${x.k[1]}</b><div class="mut">Terjual ${x.q} ${x.k[4]} · Jual ${R(x.pj)} · Biaya ${R(x.b)}</div></div><b style="color:${x.l<0?'var(--r)':'var(--p)'}">${R(x.l)}</b></div>`).join("")}<div class="mut" style="margin-top:6px">Biaya umum (belum dibagi): ${R(c.umum)}</div></div>`}
+function xly(){if(!window.XLSX)return alert("Pustaka Excel belum termuat. Periksa internet.");try{const c=yr(),wb=XLSX.utils.book_new();
+const r={"Ringkasan Tahunan":[["Laporan tahunan",c.y],[],["Bulan","Penjualan","Biaya","Laba"],...c.mo.map(x=>[x.n,x.pj,x.b,x.l]),["TOTAL",c.T,c.E,c.T-c.E]],
+"Per Komoditas":[["Komoditas","Terjual","Satuan","Penjualan","Biaya langsung","Laba"],...c.per.map(x=>[x.k[1],x.q,x.k[4],x.pj,x.b,x.l]),["Biaya umum","","","",c.umum,-c.umum]],
+"Biaya per Jenis":[["Jenis","Jumlah"],...Object.entries(c.cat).sort((a,b)=>b[1]-a[1])],
+"Semua Penjualan":[["Tanggal","Komoditas","Jumlah","Satuan","Harga","Total","Pembeli","Status"],...c.sa.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(x=>[x.d,kk(x.k)[1],x.q,x.u||kk(x.k)[4],x.p,tot(x),x.b,x.paid?"Lunas":"Belum"])],
+"Semua Pengeluaran":[["Tanggal","Jenis","Untuk","Jumlah","Catatan"],...c.ex.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(x=>[x.d,x.c,x.u=="umum"?"Umum":kk(x.u)[1],x.a,x.n])]};
+for(const k in r){const ws=XLSX.utils.aoa_to_sheet(r[k]);ws["!cols"]=[{wch:28},{wch:18},{wch:16},{wch:16},{wch:16},{wch:14},{wch:18},{wch:10}];XLSX.utils.book_append_sheet(wb,ws,k)}XLSX.writeFile(wb,"Laporan-Tahunan-"+c.y+".xlsx")}catch(e){alert("Unduhan gagal. Buka aplikasi di browser biasa.")}}
+function lap(){const c=calc();
+ let h=`<div class="card"><h3>📊 Laba rugi ${lbl()}</h3><div class="item"><div class="grow">Total penjualan</div><b style="color:var(--p)">${R(c.T)}</b></div><div class="item"><div class="grow">Total biaya</div><b style="color:var(--r)">${R(c.E)}</b></div><div class="item"><div class="grow"><b>Laba bersih</b></div><b>${R(c.T-c.E)}</b></div></div>
+ <div class="card"><h3>Per komoditas</h3>`;
+ h+=c.per.length?c.per.map(x=>`<div class="item"><div class="ico" style="background:${x.k[3]}26">${x.k[2]}</div><div class="grow"><b>${x.k[1]}</b><div class="mut">Terjual ${x.q} ${x.k[4]} · harga rata-rata ${x.q?R(x.pj/x.q):"-"}<br>Biaya langsung ${R(x.b)} · modal per ${x.k[4]} ${x.q?R(x.b/x.q):"-"}</div></div><b style="color:${x.l<0?'var(--r)':'var(--p)'}">${R(x.l)}</b></div>`).join("")+`<div class="mut" style="margin-top:6px">Biaya umum (belum dibagi): ${R(c.umum)}</div>`:'<div class="empty">Belum ada data</div>';
+ h+=`</div><div class="card"><h3>Biaya per jenis</h3>`+(Object.keys(c.cat).length?Object.entries(c.cat).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="item"><div class="grow">${n}</div><b>${R(v)}</b></div>`).join(""):'<div class="empty">Belum ada biaya</div>')+`</div>
+ <div class="card"><h3>💵 Arus kas</h3><label>Modal awal kas (Rp)</label><input type="number" inputmode="numeric" value="${S.modal||''}" placeholder="0" onchange="S.modal=Math.max(0,+this.value||0);save();draw()">
+ <div class="item"><div class="grow">Uang masuk bulan ini (lunas)</div><b>${R(c.masuk)}</b></div><div class="item"><div class="grow">Uang keluar bulan ini</div><b>${R(c.E)}</b></div><div class="item"><div class="grow"><b>Saldo kas akhir bulan</b></div><b>${R(c.kin)}</b></div></div>`;
+ const pu=S.sale.filter(x=>!x.paid);
+ h+=`<div class="card"><h3>🔔 Piutang</h3>`+(pu.length?pu.map(x=>`<div class="item"><div class="grow"><b>${x.b||"Tanpa nama"}</b><div class="mut">${kk(x.k)[1]} · ${x.d}</div></div><b>${R(tot(x))}</b><button class="btn s" onclick="pay(${x.id})">Lunas</button></div>`).join("")+`<div class="mut">Total: <b>${R(sum(pu.map(tot)))}</b></div>`:'<div class="empty">Tidak ada piutang 🎉</div>')+`</div>
+ ${yearCard()}<div class="card"><h3>📥 Unduh & backup</h3><div class="row"><button class="btn grow" onclick="xl()">Excel bulan ini</button><button class="btn b grow" onclick="cp()">Salin ke Sheets</button></div><button class="btn" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#2fb344,#339af0)" onclick="xly()">Excel laporan setahun</button><div class="row" style="margin-top:8px"><button class="btn o grow" onclick="bk()">Simpan backup</button><button class="btn o grow" onclick="document.getElementById('rf').click()">Pulihkan</button></div><input id="rf" type="file" accept=".json" class="hid" onchange="rs(this)"></div>`;
+ return h}
+function rows(){const c=calc(),st=stok();return{
+"Laba Rugi":[["Laporan",lbl()],[],["Komoditas","Terjual","Penjualan","Biaya langsung","Laba"],...c.per.map(x=>[x.k[1],x.q+" "+x.k[4],x.pj,x.b,x.l]),["Biaya umum","","",c.umum,-c.umum],["TOTAL","",c.T,c.E,c.T-c.E]],
+"Penjualan":[["Tanggal","Komoditas","Jumlah","Satuan","Harga","Total","Pembeli","Status"],...c.sa.map(x=>[x.d,kk(x.k)[1],x.q,x.u||kk(x.k)[4],x.p,tot(x),x.b,x.paid?"Lunas":"Belum"])],
+"Pengeluaran":[["Tanggal","Jenis","Untuk","Jumlah","Catatan"],...c.ex.map(x=>[x.d,x.c,x.u=="umum"?"Umum":kk(x.u)[1],x.a,x.n])],
+"Arus Kas":[["Modal awal",S.modal],["Uang masuk bulan ini",c.masuk],["Uang keluar bulan ini",c.E],["Saldo kas akhir bulan",c.kin]],
+"Piutang":[["Pembeli","Komoditas","Tanggal","Jumlah"],...S.sale.filter(x=>!x.paid).map(x=>[x.b,kk(x.k)[1],x.d,tot(x)])],
+"Mentok":[["Masuk",st.ma],["Mati",st.mt],["Terjual",st.jl],["Stok",st.sisa]]}}
+function xl(){if(!window.XLSX)return alert("Pustaka Excel belum termuat. Periksa internet.");try{const wb=XLSX.utils.book_new(),r=rows();for(const k in r){const ws=XLSX.utils.aoa_to_sheet(r[k]);ws["!cols"]=[{wch:28},{wch:18},{wch:16},{wch:16},{wch:16},{wch:14},{wch:18},{wch:10}];XLSX.utils.book_append_sheet(wb,ws,k)}XLSX.writeFile(wb,"Laporan-Tani-"+ym+".xlsx")}catch(e){alert("Unduhan gagal. Buka aplikasi di browser biasa.")}}
+async function cp(){const r=rows(),t=Object.keys(r).map(k=>k+"\n"+r[k].map(x=>x.join("\t")).join("\n")).join("\n\n");try{await navigator.clipboard.writeText(t);alert("Tersalin! Tempel di Google Sheets sel A1.")}catch(e){alert("Gagal menyalin. Pakai tombol Excel.")}}
+function bk(){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="backup-kas-tani-"+td()+".json";a.click()}catch(e){alert("Backup gagal.")}}
+function rs(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.sale)||!Array.isArray(d.exp))throw 0;if(!confirm("Data saat ini akan diganti isi backup. Lanjutkan?"))return;S=Object.assign({},D,d);save();draw()}catch(e){alert("File tidak valid.")}};r.readAsText(f)}
+const T=[["home","🏡","Beranda",home],["jual","💰","Jual",jual],["biaya","🧾","Biaya",biaya],["mentok","🦆","Mentok",mentok],["lap","📊","Laporan",lap]];
+function draw(){const y=scrollY;$("#ml").textContent=lbl();$("#nav").innerHTML=T.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';draw();scrollTo(0,0)"><span>${t[1]}</span>${t[2]}</button>`).join("");$("#v").innerHTML=T.find(t=>t[0]==tab)[3]();scrollTo(0,y)}
+draw();
+</script></body></html>
