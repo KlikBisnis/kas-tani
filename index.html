@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2FB344"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kas Tani">
 <title>Kas Tani</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);--bg:#f3faee;--card:#fff;--tx:#25352a;--mut:#74877a;--line:#e1eedc;--p:#2fb344;--p2:#94d82d;--o:#f59f00;--r:#fa5252;--b:#339af0}
@@ -174,4 +175,53 @@ const T=[["home","🏡","Beranda",home],["jual","💰","Jual",jual],["biaya","�
 function draw(){const y=scrollY;$("#ml").textContent=lbl();$("#nav").innerHTML=T.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';draw();scrollTo(0,0)"><span>${t[1]}</span>${t[2]}</button>`).join("");$("#v").innerHTML=T.find(t=>t[0]==tab)[3]();scrollTo(0,y)}
 document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("rp")){const d=t.value.replace(/\D/g,"");t.value=d?Number(d).toLocaleString("id-ID"):""}});
 draw();
-</script></body></html>
+</script><script>
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+let dp=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(sessionStorage.getItem("pwax"))return;
+const b=document.createElement("div");b.style.cssText="position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:99;max-width:456px;margin:0 auto;background:#fff;color:#222;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.28);font:600 14px system-ui,sans-serif";
+b.innerHTML='<span style="flex:1">📲 Pasang Kas Tani di HP</span><button id="pwai" style="background:#2FB344;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui">Pasang</button><button id="pwax" aria-label="Tutup" style="background:none;border:0;font-size:22px;color:#666">×</button>';
+document.body.appendChild(b);b.querySelector("#pwai").onclick=()=>{dp.prompt();dp.userChoice.finally(()=>b.remove())};b.querySelector("#pwax").onclick=()=>{sessionStorage.setItem("pwax","1");b.remove()}});
+</script>
+<style>
+#bkb{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);z-index:90;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#222;font-size:19px;box-shadow:0 6px 16px rgba(0,0,0,.28);cursor:pointer}
+#bkb.due::after{content:"";position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#FF4D4F;border:2px solid #fff}
+#bko{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;font-family:system-ui,sans-serif}
+#bkp{width:100%;max-width:480px;background:#fff;color:#222;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+#bkp h3{margin:0 0 6px;font-size:18px}#bkp p{margin:0 0 12px;font-size:13px;color:#666;line-height:1.5}
+#bkp button{width:100%;padding:13px;border-radius:14px;border:0;font:700 15px system-ui;margin-top:8px;cursor:pointer}
+#bkp .pri{background:#2FB344;color:#fff}#bkp .sec{background:#eee;color:#222}
+@media (prefers-color-scheme:dark){#bkb{background:#2b2b2b;color:#fff}#bkp{background:#222;color:#eee}#bkp p{color:#aaa}#bkp .sec{background:#383838;color:#eee}}
+</style>
+<script>
+(function(){
+const APP="kastani",KEYS=["kastani"],LB="bk_last_"+APP;
+const $=id=>document.getElementById(id);
+const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const b=document.createElement("button");b.id="bkb";b.type="button";b.setAttribute("aria-label","Cadangkan dan pulihkan data");b.textContent="💾";
+const tg=t=>new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+function due(){const t=+g(LB)||0;b.classList.toggle("due",KEYS.some(k=>g(k))&&Date.now()-t>6048e5)}
+document.body.appendChild(b);due();
+function pack(){const o={app:APP,v:1,at:new Date().toISOString(),data:{}};KEYS.forEach(k=>{const v=g(k);if(v!==null)o.data[k]=v});
+return{blob:new Blob([JSON.stringify(o)],{type:"application/json"}),fn:"cadangan-"+APP+"-"+o.at.slice(0,10)+".json"}}
+function mark(){try{localStorage.setItem(LB,String(Date.now()))}catch(e){}due()}
+function msg(t){const m=$("bkm");if(m)m.textContent=t}
+function close(){const o=$("bko");if(o)o.remove()}
+function show(){close();const ov=document.createElement("div");ov.id="bko";const last=+g(LB);
+ov.innerHTML='<div id="bkp" role="dialog" aria-label="Cadangan data"><h3>💾 Cadangan data</h3><p>Data aplikasi tersimpan di HP ini. Simpan file cadangan agar data aman saat ganti HP atau data browser terhapus. Terakhir dicadangkan: <b>'+(last?tg(last):"belum pernah")+'</b>.</p><button class="pri" id="bkd">Unduh file cadangan</button><button class="sec" id="bks">Bagikan file cadangan (WhatsApp, Drive)</button><button class="sec" id="bkr">Pulihkan dari file cadangan</button><input type="file" id="bkf" accept=".json,application/json" hidden><p id="bkm" style="margin:12px 0 0"></p><button class="sec" id="bkc">Tutup</button></div>';
+document.body.appendChild(ov);
+ov.addEventListener("click",e=>{if(e.target===ov)close()});
+$("bkc").onclick=close;
+$("bkd").onclick=()=>{const p=pack(),a=document.createElement("a");a.href=URL.createObjectURL(p.blob);a.download=p.fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);mark();msg("File cadangan diunduh. Simpan di tempat aman.")};
+$("bks").onclick=async()=>{const p=pack(),f=new File([p.blob],p.fn,{type:"application/json"});
+try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});mark();msg("Cadangan dibagikan.")}else msg("HP ini belum mendukung berbagi file. Gunakan Unduh file cadangan.")}catch(e){if(!e||e.name!=="AbortError")msg("Gagal membagikan, coba Unduh file cadangan.")}};
+$("bkr").onclick=()=>$("bkf").click();
+$("bkf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(x){}
+if(!o||o.app!==APP||!o.data||typeof o.data!=="object"){msg("File ini bukan cadangan untuk aplikasi ini.");return}
+const m=$("bkm");m.innerHTML="Cadangan tanggal <b>"+(o.at?tg(o.at):"-")+"</b> ditemukan. Data di HP ini akan <b>diganti</b>.";
+const y=document.createElement("button");y.className="pri";y.textContent="Ya, pulihkan sekarang";m.after(y);
+y.onclick=()=>{try{KEYS.forEach(k=>{if(typeof o.data[k]==="string")localStorage.setItem(k,o.data[k])});mark();location.reload()}catch(x){msg("Gagal memulihkan data.")}}};r.readAsText(f)}}
+b.onclick=show;
+})();
+</script>
+</body>
+</html>
